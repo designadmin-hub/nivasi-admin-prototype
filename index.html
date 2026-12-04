@@ -1,0 +1,111 @@
+<title>Nivasi Admin Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap">
+<style>
+/* Nivasi admin, Deep ocean light theme. The admin keeps this one light look in every viewer theme. */
+:root {
+  color-scheme: light;
+  --ocean: #003350;
+  --ink-2: #3E5566;
+  --ink-3: #5B6E7C;
+  --line: #E3E9EE;
+  --page: #F2F5F8;
+  --tint: #DCE6EE;
+  --error: #A81433;
+  --font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html { background: var(--page); }
+body { background: var(--page); color: var(--ocean); font-family: var(--font); }
+#app { min-height: 100%; }
+a { color: var(--ocean); }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+input::placeholder, textarea::placeholder { color: var(--ink-3); }
+input:not([type="checkbox"]):not([type="radio"]):focus, textarea:focus { border-color: var(--ocean) !important; box-shadow: 0 0 0 1px var(--ocean); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+section[id] { scroll-margin-top: 84px; }
+
+/* Checkboxes and radios (same look as the canvas): a 20px rounded square that fills ocean with a white tick; a ring with an ocean dot. */
+input[type="checkbox"], input[type="radio"] {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; flex: none;
+  width: 20px !important; height: 20px !important;
+  border: 1.5px solid #8395A3; background-color: #FFFFFF; cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+input[type="checkbox"] { border-radius: 6px; }
+input[type="radio"] { border-radius: 50%; }
+input[type="checkbox"]:checked {
+  border-color: var(--ocean); background-color: var(--ocean);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  background-size: 14px 14px; background-position: center; background-repeat: no-repeat;
+}
+input[type="radio"]:checked { border-color: var(--ocean); background-image: radial-gradient(circle, var(--ocean) 0 4.5px, #FFFFFF 5px); }
+input[type="checkbox"]:not(:checked):not(:disabled):hover, input[type="radio"]:not(:checked):not(:disabled):hover { border-color: var(--ocean); }
+input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: not-allowed; border-color: #D3DCE3; background-color: #F2F5F8; }
+input[type="checkbox"]:disabled:checked { border-color: #B3C2CB; background-color: #B3C2CB; }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+img { max-width: 100%; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.bh-dialog { animation: pop 0.2s ease-out; }
+
+/* Set Business Hours: day rows stack on narrow screens. */
+@media (max-width: 760px) {
+  .bh-head { display: none !important; }
+  .bh-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+  .bh-row > :nth-child(3), .bh-row > :nth-child(4) { grid-column: 1 / -1; }
+  .bh-row > :nth-child(4) { width: auto !important; }
+  .bh-slot { flex-wrap: wrap; }
+}
+
+/* On narrow screens the admin menu folds away to a logo bar, so the provider shows first. */
+@media (max-width: 760px) {
+  aside[style*="1 1 264px"] > nav, aside[style*="1 1 264px"] > div:last-child { display: none !important; }
+  aside[style*="1 1 264px"] { padding-block: 12px !important; border-right: 0 !important; border-bottom: 1px solid var(--line); }
+}
+
+/* Two-column groups (Allow tiles, label pairs) stack on phones so nothing runs off the screen. */
+@media (max-width: 520px) {
+  [style*="grid-template-columns: repeat(2, minmax(0"] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Toasts */
+.toast-wrap { position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 80; display: flex; justify-content: center; pointer-events: none; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.toast { max-width: 560px; padding: 12px 18px; border-radius: 12px; background: var(--ocean); color: #FFFFFF; font-size: 14.5px; font-weight: 600; line-height: 20px; box-shadow: 0 12px 32px rgba(0, 35, 56, 0.28); animation: rise 0.2s ease-out; }
+.toast.is-error { background: var(--error); }
+
+/* QR lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(0, 35, 56, 0.6); animation: fade 0.18s ease-out; padding: 24px; }
+.lightbox img { max-width: min(420px, 100%); max-height: 80vh; border-radius: 16px; background: #FFFFFF; }
+.lightbox button { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--ocean); display: flex; align-items: center; justify-content: center; }
+
+/* Prototype controls (not part of the admin design) */
+.proto-fab { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 90; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: var(--ocean); color: #FFFFFF; font-size: 14.5px; font-weight: 700; box-shadow: 0 10px 28px rgba(0, 35, 56, 0.3); }
+.proto-fab[aria-expanded="true"] { background: #0B4A6F; }
+.proto-panel { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 90; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 120px); overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 64px rgba(0, 35, 56, 0.28); animation: pop 0.18s ease-out; }
+.proto-head { display: flex; align-items: flex-start; gap: 12px; }
+.proto-head > div { display: flex; flex-direction: column; gap: 2px; }
+.proto-head strong { font-size: 17px; }
+.proto-head span { font-size: 13px; color: var(--ink-3); }
+.proto-close { margin-left: auto; width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: none; color: var(--ink-2); }
+.proto-group { display: flex; flex-direction: column; gap: 6px; }
+.proto-group h3 { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.proto-group p { margin: 0 0 2px; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+.proto-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; color: var(--ocean); font-size: 14px; font-weight: 600; text-align: left; }
+.proto-row:hover { background: var(--page); }
+.proto-row.is-current { background: #EEF3F7; border-color: #B3C2CB; box-shadow: 0 0 0 1px #B3C2CB; font-weight: 700; }
+.proto-code { flex: none; min-width: 34px; padding: 2px 6px; border-radius: 6px; background: var(--tint); font-size: 12px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.proto-reset { height: 40px; border: 1px solid #C9D5DD; border-radius: 12px; background: #FFFFFF; color: var(--ocean); font-size: 14px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.umd.js"></script>
+<script src="app.js" charset="utf-8"></script>
